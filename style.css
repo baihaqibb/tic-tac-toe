@@ -1,0 +1,16 @@
+@import "node_modules/modern-normalize/modern-normalize.css";
+
+@font-face {
+  font-family: Inter;
+  src: url(fonts/Inter-VariableFont_opsz\,wght.ttf);
+}
+
+@font-face {
+  font-family: Sunny Spells Basic;
+  src: url(fonts/Sunny\ Spells\ Basic.ttf);
+  font-weight: 700;
+}
+
+* {
+  font-family: Inter, Helvetica, sans-serif;
+}
