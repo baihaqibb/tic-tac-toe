@@ -46,8 +46,8 @@ function Cell() {
 
 function GameManager(player1 = "Player1", player2 = "Player2") {
   const players = [
-    { name: player1, token: "O" },
-    { name: player2, token: "X" },
+    { id: 0, name: player1, token: "O" },
+    { id: 1, name: player2, token: "X" },
   ];
   const gameboard = Gameboard();
 
@@ -69,11 +69,86 @@ function GameManager(player1 = "Player1", player2 = "Player2") {
     printTurn();
   };
 
-  const getActivePlayers = () => players;
+  const getPlayers = () => players;
+
+  const getCurrentPlayer = () => currentPlayer;
 
   printTurn();
 
-  return { playTurn, getActivePlayers };
+  return {
+    playTurn,
+    getPlayers,
+    getCurrentPlayer,
+    getBoard: gameboard.getBoard,
+  };
 }
 
-const game = GameManager();
+function screenManager() {
+  const game = GameManager();
+  const playerListDiv = document.querySelector(".player-list");
+  const turnDiv = document.querySelector(".turn");
+  const boardDiv = document.querySelector(".board");
+
+  const setUpPlayerList = () => {
+    const players = game.getPlayers();
+
+    playerListDiv.textContent = "";
+
+    const player1 = document.createElement("li");
+    const player2 = document.createElement("li");
+
+    player1.textContent = `${players[0].name} (${players[0].id})`;
+    player2.textContent = `${players[1].name} (${players[1].id})`;
+
+    player1.classList.add("player", "p1");
+    player2.classList.add("player", "p2");
+
+    playerListDiv.appendChild(player1);
+    playerListDiv.append("vs");
+    playerListDiv.appendChild(player2);
+  };
+
+  const updateScreen = () => {
+    boardDiv.textContent = "";
+
+    const board = game.getBoard();
+    const currentPlayer = game.getCurrentPlayer();
+
+    // TODO: CHANGE innerHTML
+    turnDiv.innerHTML = `It's <span class="player p${currentPlayer.id + 1}">${currentPlayer.name}</span>'s (<span class="player p${currentPlayer.id + 1}">${currentPlayer.token}</span>) turn`;
+
+    board.forEach((row, rowIdx) => {
+      row.forEach((cell, colIdx) => {
+        const cellBtn = document.createElement("button");
+        cellBtn.classList.add("cell");
+
+        cellBtn.dataset.row = rowIdx;
+        cellBtn.dataset.col = colIdx;
+
+        const cellState = cell.getState();
+        cellBtn.textContent = cellState;
+
+        if (cellState === "O") cellBtn.classList.add("p1");
+        else if (cellState === "X") cellBtn.classList.add("p2");
+
+        boardDiv.appendChild(cellBtn);
+      });
+    });
+  };
+
+  const clickBoardHandler = (e) => {
+    const row = e.target.dataset.row;
+    const col = e.target.dataset.col;
+
+    if (!row && !col) return;
+
+    game.playTurn(row, col);
+    updateScreen();
+  };
+  boardDiv.addEventListener("click", clickBoardHandler);
+
+  setUpPlayerList();
+  updateScreen();
+}
+
+screenManager();
